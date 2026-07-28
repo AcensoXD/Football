@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Destiny - Ultimate Edition</title>
+    <style>
+        :root {
+            --bg-deep: #030712;
+            --bg-card: rgba(10, 15, 30, 0.8);
+            --gold: #f59e0b;
+            --gold-light: #fcd34d;
+            --gold-dark: #b45309;
+            --cyan: #06b6d4;
+            --cyan-glow: rgba(6, 182, 212, 0.5);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        /* Stadium Atmosphere CSS Background */
+        .stadium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 50% -20%, rgba(6, 182, 212, 0.15) 0%, transparent 60%),
+                radial-gradient(circle at 10% 80%, rgba(245, 158, 11, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 90% 90%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                linear-gradient(135deg, #020617 0%, #090d16 50%, #020617 100%);
+            overflow: hidden;
+        }
+
+        .stadium-lights {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 100px,
+                rgba(255, 255, 255, 0.01) 100px,
+                rgba(255, 255, 255, 0.01) 200px
+            );
+            pointer-events: none;
+        }
+
+        /* App Container */
+        .app-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            z-index: 1;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Welcome Screen Styling */
+        .welcome-content {
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .welcome-title {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(to bottom, var(--text-main) 30%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            text-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+            animation: pulseGlow 3s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            from { filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.3)); }
+            to { filter: drop-shadow(0 0 25px rgba(6, 182, 212, 0.6)); }
+        }
+
+        .welcome-desc {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        /* Buttons & Glassmorphism UI */
+        .btn {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            color: #000;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 0.9rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.8), 0 0 10px var(--cyan);
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--cyan);
+            box-shadow: 0 0 20px var(--cyan-glow);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Spinner Flow Styles */
+        .spinner-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .spinner-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            color: var(--gold-light);
+            text-align: center;
+        }
+
+        /* Canvas Wheel Container */
+        .wheel-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin-bottom: 2rem;
+        }
+
+        #wheel-canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.3), inset 0 0 15px rgba(0, 0, 0, 0.8);
+            border: 4px solid var(--gold);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 24px solid var(--cyan);
+            z-index: 10;
+            filter: drop-shadow(0 0 8px var(--cyan));
+        }
+
+        .result-display {
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--cyan);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 10px var(--cyan-glow);
+            text-transform: uppercase;
+        }
+
+        .spinner-actions {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .spinner-actions .btn {
+            flex: 1;
+        }
+
+        /* Player Details Input Screen */
+        .input-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 450px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .text-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+            color: var(--text-main);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .text-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .photo-preview-box {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px dashed var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .photo-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-preview-box span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding: 0 10px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-label {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .upload-label:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--gold);
+            color: var(--gold-light);
+        }
+
+        /* Player Card Screen */
+        .card-screen-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            gap: 2rem;
+        }
+
+        /* Ultimate Team Elite Card Styling */
+        .fut-card {
+            width: 320px;
+            height: 520px;
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 1.2rem 1rem;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), 0 0 40px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease;
+        }
+
+        /* Rarity Styles */
+        .rarity-gold {
+            background: linear-gradient(135deg, #3d2b09 0%, #150e03 40%, #42300b 100%);
+            border: 3px solid #fde047;
+            color: #fef08a;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), 0 0 30px rgba(253, 224, 71, 0.4);
+        }
+
+        .rarity-raregold {
+            background: linear-gradient(135deg, #4d3809 0%, #211604 40%, #523c0a 100%);
+            border: 3px solid #fef08a;
+            color: #fffbeb;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), 0 0 35px rgba(254, 240, 138, 0.6);
+        }
+
+        .rarity-totw {
+            background: linear-gradient(135deg, #111827 0%, #030712 40%, #1f2937 100%);
+            border: 3px solid #cbd5e1;
+            color: #f1f5f9;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), 0 0 35px rgba(203, 213, 225, 0.6);
+        }
+
+        .rarity-tots {
+            background: linear-gradient(135deg, #065f46 0%, #022c22 40%, #047857 100%);
+            border: 3px solid #34d399;
+            color: #ecfdf5;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), 0 0 40px rgba(52, 211, 153, 0.6);
+        }
+
+        .rarity-toty {
+            background: linear-gradient(135deg, #1e1b4b 0%, #09090b 40%, #312e81 100%);
+            border: 3px solid #60a5fa;
+            color: #eff6ff;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), 0 0 40px rgba(96, 165, 250, 0.7);
+        }
+
+        .rarity-icon {
+            background: linear-gradient(135deg, #78350f 0%, #291304 40%, #92400e 100%);
+            border: 3px solid #fde68a;
+            color: #fffbeb;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), 0 0 40px rgba(253, 230, 138, 0.7);
+        }
+
+        .rarity-hero {
+            background: linear-gradient(135deg, #7f1d1d 0%, #270606 40%, #991b1b 100%);
+            border: 3px solid #fca5a5;
+            color: #fef2f2;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), 0 0 40px rgba(252, 165, 165, 0.6);
+        }
+
+        /* Animated shine overlay */
+        .fut-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 45%,
+                rgba(255, 255, 255, 0.15) 50%,
+                transparent 55%
+            );
+            transform: rotate(25deg);
+            pointer-events: none;
+            animation: cardShine 6s infinite ease-in-out;
+        }
+
+        @keyframes cardShine {
+            0% { transform: translateY(-100%) rotate(25deg); }
+            20% { transform: translateY(100%) rotate(25deg); }
+            100% { transform: translateY(100%) rotate(25deg); }
+        }
+
+        .card-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: relative;
+            height: 110px;
+            z-index: 2;
+        }
+
+        .card-top-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            width: 75px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .card-ovr {
+            font-size: 2.3rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+
+        .card-pos {
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-bottom: 1px solid currentColor;
+            opacity: 0.85;
+            padding-bottom: 2px;
+            margin-bottom: 4px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .card-flags {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+
+        .card-nation, .card-club-badge, .card-league {
+            text-align: center;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            max-width: 70px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .card-photo-container {
+            position: absolute;
+            right: 0;
+            top: -5px;
+            width: 150px;
+            height: 160px;
+            z-index: 2;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .card-photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
+            -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
+        }
+
+        .card-player-name {
+            text-align: center;
+            font-size: 1.35rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            margin-bottom: 4px;
+            z-index: 2;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.9);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+            border-bottom: 1px solid currentColor;
+            opacity: 0.9;
+            padding-bottom: 6px;
+        }
+
+        /* Detailed Attributes Grid */
+        .card-attributes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px 15px;
+            padding: 0 10px;
+            z-index: 2;
+            margin-top: auto;
+            margin-bottom: 8px;
+        }
+
+        .attr-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 0.95rem;
+        }
+
+        .attr-val {
+            font-size: 1.05rem;
+        }
+
+        .attr-name {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+
+        /* Bio metrics & Extra stats footer */
+        .card-bio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            text-align: center;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            z-index: 2;
+            border-top: 1px solid currentColor;
+            opacity: 0.85;
+            padding-top: 4px;
+            margin-bottom: 4px;
+        }
+
+        .card-footer-info {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            z-index: 2;
+            opacity: 0.8;
+            padding-top: 2px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            z-index: 10;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .spinner-wrapper, .input-container {
+                padding: 1.5rem 1rem;
+                max-width: 100%;
+            }
+            .wheel-container {
+                width: 240px;
+                height: 240px;
+            }
+            .fut-card {
+                width: 290px;
+                height: 480px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Stadium Atmosphere Background -->
+    <div class="stadium-bg">
+        <div class="stadium-lights"></div>
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-container">
+        
+        <!-- WELCOME SCREEN -->
+        <div id="screen-welcome" class="screen active">
+            <div class="welcome-content">
+                <h1 class="welcome-title">Football Destiny</h1>
+                <p class="welcome-desc">Forge your ultimate football legacy. Spin through league, club, position, playstyles, and unlock elite Ultimate Team player cards with high-res rendering.</p>
+                <button class="btn" onclick="app.startJourney()">Start Journey</button>
+            </div>
+        </div>
+
+        <!-- SPINNER SCREENS CONTAINER -->
+        <div id="screen-spinner" class="screen">
+            <div class="spinner-wrapper">
+                <h2 id="spinner-title" class="spinner-title">Select League</h2>
+                
+                <div class="wheel-container">
+                    <div class="wheel-pointer"></div>
+                    <canvas id="wheel-canvas" width="400" height="400"></canvas>
+                </div>
+
+                <div id="result-display" class="result-display">Ready to Spin</div>
+
+                <div class="spinner-actions">
+                    <button id="spin-btn" class="btn" onclick="app.spinWheel()">Spin Wheel</button>
+                    <button id="next-btn" class="btn btn-secondary" onclick="app.nextSpinner()" disabled>Next Step</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PLAYER DETAILS & PHOTO UPLOAD SCREEN -->
+        <div id="screen-details" class="screen">
+            <div class="input-container">
+                <h2 class="spinner-title">Player Identity</h2>
+                <p class="welcome-desc" style="font-size: 0.85rem; margin-bottom: 1.2rem;">Enter your player name and upload a portrait image.</p>
+                
+                <input type="text" id="player-name-input" class="text-input" placeholder="Enter Player Name (e.g. CHAMPION)" maxlength="18">
+
+                <div class="photo-preview-box" id="photo-preview-box">
+                    <span>No Image</span>
+                </div>
+
+                <input type="file" id="photo-input" class="file-input" accept="image/*" onchange="app.handlePhotoUpload(event)">
+                <label for="photo-input" class="upload-label">Choose Portrait</label>
+
+                <button class="btn" onclick="app.generateCard()">Generate Card</button>
+            </div>
+        </div>
+
+        <!-- PLAYER CARD SCREEN -->
+        <div id="screen-card" class="screen">
+            <div class="card-screen-wrapper">
+                
+                <!-- FUT CARD RENDERING -->
+                <div class="fut-card rarity-gold" id="fut-card">
+                    <div class="card-header-row">
+                        <div class="card-top-info">
+                            <div class="card-ovr" id="card-ovr-val">88</div>
+                            <div class="card-pos" id="card-pos-val">ST</div>
+                            <div class="card-flags">
+                                <span class="card-nation" id="card-nation-val">ENG</span>
+                                <span class="card-club-badge" id="card-club-val">MCI</span>
+                                <span class="card-league" id="card-league-val">PL</span>
+                            </div>
+                        </div>
+                        <div class="card-photo-container">
+                            <img id="card-user-img" src="" alt="Player Photo">
+                        </div>
+                    </div>
+
+                    <div class="card-player-name" id="card-name-val">CHAMPION</div>
+
+                    <div class="card-attributes-grid" id="card-attributes-grid">
+                        <!-- Filled dynamically -->
+                    </div>
+
+                    <div class="card-bio-grid" id="card-bio-grid">
+                        <!-- Age, Height, Weight -->
+                    </div>
+
+                    <div class="card-footer-info" id="card-footer-info">
+                        <!-- Playstyle, Foot, Weak Foot, Skills, Work Rates -->
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="card-actions">
+                    <button class="btn" onclick="app.downloadCard()">Download High-Res PNG</button>
+                    <button class="btn btn-secondary" onclick="app.restartApp()">Play Again</button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        by abhy
+    </footer>
+
+    <!-- html2canvas for card download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        // Comprehensive Football Data Lists
+        const LEAGUES = ["Premier League", "La Liga", "Serie A", "Bundesliga", "Ligue 1"];
+        
+        const CLUBS_BY_LEAGUE = {
+            "Premier League": [
+                "Manchester City", "Arsenal", "Liverpool", "Chelsea", "Manchester United", 
+                "Tottenham Hotspur", "Newcastle United", "Aston Villa", "Brighton", "West Ham United",
+                "Crystal Palace", "Brentford", "Fulham", "Everton", "Wolverhampton Wanderers",
+                "Bournemouth", "Nottingham Forest", "Leicester City", "Ipswich Town", "Southampton"
+            ],
+            "La Liga": [
+                "Real Madrid", "Barcelona", "Atlético Madrid", "Sevilla", "Villarreal", 
+                "Real Sociedad", "Real Betis", "Athletic Club", "Valencia", "Girona",
+                "Celta Vigo", "Osasuna", "Mallorca", "Getafe", "Rayo Vallecano",
+                "Alavés", "Las Palmas", "Leganés", "Valladolid", "Espanyol"
+            ],
+            "Serie A": [
+                "Inter Milan", "AC Milan", "Juventus", "Napoli", "Roma", 
+                "Lazio", "Atalanta", "Fiorentina", "Bologna", "Torino",
+                "Monza", "Genoa", "Lecce", "Udinese", "Verona",
+                "Cagliari", "Empoli", "Parma", "Como", "Venezia"
+            ],
+            "Bundesliga": [
+                "Bayern Munich", "Borussia Dortmund", "Bayer Leverkusen", "RB Leipzig", "Eintracht Frankfurt",
+                "VfB Stuttgart", "SC Freiburg", "TSG Hoffenheim", "FC Augsburg", "Werder Bremen",
+                "1. FSV Mainz 05", "Borussia Mönchengladbach", "VfL Wolfsburg", "1. FC Union Berlin", "FC St. Pauli",
+                "Holstein Kiel", "VfL Bochum", "1. FC Heidenheim"
+            ],
+            "Ligue 1": [
+                "Paris Saint-Germain", "Marseille", "Monaco", "Lille", "Lyon",
+                "Nice", "Lens", "Stade Brestois", "Stade Rennais", "Stade de Reims",
+                "Toulouse", "Montpellier", "Strasbourg", "Nantes", "Le Havre",
+                "Auxerre", "Angers", "Saint-Étienne"
+            ]
+        };
+
+        const POSITIONS = ["ST", "CF", "LW", "RW", "CAM", "CM", "CDM", "LM", "RM", "LWB", "RWB", "LB", "RB", "CB", "GK"];
+        const PLAYSTYLES = ["Speedster", "Finisher", "Playmaker", "Engine", "Target Man", "Dribbler", "Ball Winner", "Technical", "Complete Forward", "Box to Box"];
+        const NATIONALITIES = ["England", "Spain", "France", "Germany", "Brazil", "Argentina", "Portugal", "Italy", "Netherlands", "Belgium", "Croatia", "India"];
+        const PREFERRED_FEET = ["Right", "Left"];
+        
+        const RARITIES = [
+            { name: "Gold", class: "rarity-gold", weight: 45 },
+            { name: "Rare Gold", class: "rarity-raregold", weight: 30 },
+            { name: "TOTW", class: "rarity-totw", weight: 10 },
+            { name: "Team of the Season", class: "rarity-tots", weight: 5 },
+            { name: "Team of the Year", class: "rarity-toty", weight: 3 },
+            { name: "Icon", class: "rarity-icon", weight: 4 },
+            { name: "Hero", class: "rarity-hero", weight: 3 }
+        ];
+
+        // Application State Flow
+        const SPINNER_STEPS = [
+            { id: "league", title: "Select League", options: LEAGUES },
+            { id: "club", title: "Select Club", options: [] },
+            { id: "ovr", title: "Generate OVR", options: [] },
+            { id: "position", title: "Select Position", options: POSITIONS },
+            { id: "playstyle", title: "Select Playstyle", options: PLAYSTYLES },
+            { id: "jersey", title: "Jersey Number", options: [] },
+            { id: "nationality", title: "Select Nationality", options: NATIONALITIES },
+            { id: "foot", title: "Preferred Foot", options: PREFERRED_FEET }
+        ];
+
+        class FootballDestinyApp {
+            constructor() {
+                this.currentStepIndex = 0;
+                this.selectedData = {};
+                this.isSpinning = false;
+                this.currentWheelRotation = 0;
+                this.uploadedImageSrc = "";
+                this.audioCtx = null;
+            }
+
+            initAudio() {
+                if (!this.audioCtx) {
+                    this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+
+            playTickSound() {
+                try {
+                    this.initAudio();
+                    const osc = this.audioCtx.createOscillator();
+                    const gain = this.audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, this.audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(80, this.audioCtx.currentTime + 0.05);
+                    gain.gain.setValueAtTime(0.15, this.audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.audioCtx.currentTime + 0.05);
+                    osc.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+                    osc.start();
+                    osc.stop(this.audioCtx.currentTime + 0.05);
+                } catch(e) {}
+            }
+
+            startJourney() {
+                this.currentStepIndex = 0;
+                this.selectedData = {};
+                this.switchScreen('screen-spinner');
+                this.setupCurrentSpinner();
+            }
+
+            switchScreen(screenId) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(screenId).classList.add('active');
+            }
+
+            getCurrentStep() {
+                return SPINNER_STEPS[this.currentStepIndex];
+            }
+
+            setupCurrentStepOptions() {
+                let step = this.getCurrentStep();
+                if (step.id === "club") {
+                    let league = this.selectedData["league"] || "Premier League";
+                    step.options = CLUBS_BY_LEAGUE[league];
+                } else if (step.id === "ovr") {
+                    let ovrVal = Math.floor(Math.random() * 30) + 70; // 70 to 99
+                    this.tempOvr = ovrVal;
+                    step.options = [ovrVal - 4, ovrVal - 2, ovrVal - 1, ovrVal, ovrVal + 1, ovrVal + 2, ovrVal + 3];
+                } else if (step.id === "jersey") {
+                    let numVal = Math.floor(Math.random() * 99) + 1;
+                    this.tempJersey = numVal;
+                    step.options = [numVal, (numVal + 12) % 99 + 1, (numVal + 33) % 99 + 1, (numVal + 55) % 99 + 1, (numVal + 77) % 99 + 1];
+                }
+            }
+
+            setupCurrentSpinner() {
+                this.setupCurrentStepOptions();
+                let step = this.getCurrentStep();
+                
+                document.getElementById('spinner-title').innerText = step.title;
+                document.getElementById('result-display').innerText = "Ready to Spin";
+                document.getElementById('spin-btn').disabled = false;
+                document.getElementById('next-btn').disabled = true;
+
+                this.renderCanvasWheel(step.options);
+            }
+
+            renderCanvasWheel(options) {
+                const canvas = document.getElementById('wheel-canvas');
+                const ctx = canvas.getContext('2d');
+                const numSlices = options.length;
+                const arc = (2 * Math.PI) / numSlices;
+                const center = canvas.width / 2;
+                const radius = center - 10;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const palette = ['#0f172a', '#1e293b', '#090d16', '#172033', '#111827'];
+
+                options.forEach((opt, i) => {
+                    const angle = i * arc;
+                    ctx.beginPath();
+                    ctx.fillStyle = palette[i % palette.length];
+                    ctx.moveTo(center, center);
+                    ctx.arc(center, center, radius, angle, angle + arc);
+                    ctx.lineTo(center, center);
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    // Text rendering
+                    ctx.save();
+                    ctx.translate(center, center);
+                    ctx.rotate(angle + arc / 2);
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 13px sans-serif';
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+                    ctx.shadowBlur = 4;
+                    
+                    // Truncate long club names nicely
+                    let displayOpt = String(opt);
+                    if (displayOpt.length > 16) displayOpt = displayOpt.substring(0, 14) + '...';
+                    
+                    ctx.fillText(displayOpt, radius - 20, 5);
+                    ctx.restore();
+                });
+            }
+
+            spinWheel() {
+                if (this.isSpinning) return;
+                this.isSpinning = true;
+                document.getElementById('spin-btn').disabled = true;
+                document.getElementById('result-display').innerText = "Spinning...";
+
+                let step = this.getCurrentStep();
+                let options = step.options;
+                
+                let winningIndex = Math.floor(Math.random() * options.length);
+                let sliceAngle = 360 / options.length;
+
+                let extraTurns = 360 * (6 + Math.floor(Math.random() * 3));
+                let targetDegree = extraTurns + (360 - (winningIndex * sliceAngle + sliceAngle / 2));
+                
+                this.currentWheelRotation += targetDegree;
+                
+                const canvas = document.getElementById('wheel-canvas');
+                canvas.style.transition = 'transform 4.5s cubic-bezier(0.1, 0, 0.15, 1)';
+                canvas.style.transform = `rotate(${this.currentWheelRotation}deg)`;
+
+                // Simulate audio ticks during spin
+                let tickCount = 0;
+                let tickInterval = setInterval(() => {
+                    this.playTickSound();
+                    tickCount++;
+                    if (tickCount > 25) clearInterval(tickInterval);
+                }, 150);
+
+                setTimeout(() => {
+                    this.isSpinning = false;
+                    let selectedValue = options[winningIndex];
+                    if (step.id === "ovr") selectedValue = this.tempOvr;
+                    if (step.id === "jersey") selectedValue = this.tempJersey;
+
+                    this.selectedData[step.id] = selectedValue;
+                    document.getElementById('result-display').innerText = selectedValue;
+                    document.getElementById('next-btn').disabled = false;
+                }, 4500);
+            }
+
+            nextSpinner() {
+                this.currentStepIndex++;
+                if (this.currentStepIndex < SPINNER_STEPS.length) {
+                    this.setupCurrentSpinner();
+                } else {
+                    this.switchScreen('screen-details');
+                }
+            }
+
+            handlePhotoUpload(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.uploadedImageSrc = e.target.result;
+                        document.getElementById('photo-preview-box').innerHTML = `<img src="${this.uploadedImageSrc}" alt="Preview">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            generateCard() {
+                const nameInput = document.getElementById('player-name-input').value.trim();
+                const playerName = nameInput ? nameInput.toUpperCase() : "CHAMPION";
+                
+                const data = this.selectedData;
+                
+                // Randomly select Rarity based on weights
+                const randWeight = Math.random() * 100;
+                let cumulative = 0;
+                let chosenRarity = RARITIES[0];
+                for (let r of RARITIES) {
+                    cumulative += r.weight;
+                    if (randWeight <= cumulative) {
+                        chosenRarity = r;
+                        break;
+                    }
+                }
+
+                const cardEl = document.getElementById('fut-card');
+                cardEl.className = `fut-card ${chosenRarity.class}`;
+
+                document.getElementById('card-ovr-val').innerText = data.ovr || 88;
+                document.getElementById('card-pos-val').innerText = data.position || "ST";
+                document.getElementById('card-nation-val').innerText = (data.nationality || "ENG").substring(0, 3).toUpperCase();
+                document.getElementById('card-club-val').innerText = (data.club || "MCI").substring(0, 3).toUpperCase();
+                document.getElementById('card-league-val').innerText = (data.league || "PL").substring(0, 3).toUpperCase();
+                document.getElementById('card-name-val').innerText = playerName;
+                
+                const imgEl = document.getElementById('card-user-img');
+                if (this.uploadedImageSrc) {
+                    imgEl.src = this.uploadedImageSrc;
+                } else {
+                    imgEl.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='%23ffffff' viewBox='0 0 24 24'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>";
+                }
+
+                // Generate realistic attributes based on OVR and Position
+                const baseOvr = parseInt(data.ovr) || 85;
+                const attributes = this.calculateRealisticAttributes(baseOvr, data.position, data.playstyle);
+                
+                const grid = document.getElementById('card-attributes-grid');
+                grid.innerHTML = '';
+                attributes.forEach(attr => {
+                    grid.innerHTML += `
+                        <div class="attr-item">
+                            <span class="attr-val">${attr.val}</span>
+                            <span class="attr-name">${attr.name}</span>
+                        </div>
+                    `;
+                });
+
+                // Extra Football Data (Age, Height, Weight, Weak Foot, Skill Moves, Work Rates)
+                const age = Math.floor(Math.random() * 16) + 18; // 18 to 33
+                const height = Math.floor(Math.random() * 20) + 172; // 172cm to 191cm
+                const weight = Math.floor(Math.random() * 20) + 68; // 68kg to 87kg
+                const weakFoot = Math.floor(Math.random() * 3) + 3; // 3 to 5 stars
+                const skillMoves = Math.floor(Math.random() * 3) + 2; // 2 to 4 stars
+                const workRates = ["High/Medium", "High/High", "Medium/High", "Medium/Medium"][Math.floor(Math.random() * 4)];
+
+                document.getElementById('card-bio-grid').innerHTML = `
+                    <span>AGE: ${age}</span>
+                    <span>HT: ${height}CM</span>
+                    <span>WT: ${weight}KG</span>
+                `;
+
+                document.getElementById('card-footer-info').innerHTML = `
+                    <span>${data.foot || "Right"} Foot</span>
+                    <span>${weakFoot}★ WF</span>
+                    <span>${skillMoves}★ SM</span>
+                    <span>${workRates}</span>
+                `;
+
+                this.switchScreen('screen-card');
+                triggerConfetti();
+            }
+
+            calculateRealisticAttributes(ovr, pos, playstyle) {
+                let pac, sho, pas, dri, def, phy;
+                let varRange = 6;
+
+                if (pos === 'GK') {
+                    pac = Math.min(95, ovr + Math.floor(Math.random() * varRange) - 10);
+                    sho = Math.min(60, 30 + Math.floor(Math.random() * 10));
+                    pas = Math.min(90, ovr + Math.floor(Math.random() * varRange) - 5);
+                    dri = Math.min(85, ovr + Math.floor(Math.random() * varRange) - 10);
+                    def = Math.min(99, ovr + Math.floor(Math.random() * varRange)); // Handling / Reflexes proxy
+                    phy = Math.min(95, ovr + Math.floor(Math.random() * varRange) - 2);
+                } else if (pos === 'CB' || pos === 'LB' || pos === 'RB' || pos === 'LWB' || pos === 'RWB') {
+                    pac = Math.min(99, ovr + Math.floor(Math.random() * varRange));
+                    sho = Math.min(75, ovr - 15 + Math.floor(Math.random() * varRange));
+                    pas = Math.min(90, ovr - 3 + Math.floor(Math.random() * varRange));
+                    dri = Math.min(88, ovr - 4 + Math.floor(Math.random() * varRange));
+                    def = Math.min(98, ovr + 4 + Math.floor(Math.random() * varRange));
+                    phy = Math.min(95, ovr + 3 + Math.floor(Math.random() * varRange));
+                } else {
+                    // Attackers / Midfielders
+                    pac = Math.min(99, ovr + (playstyle === 'Speedster' ? 6 : Math.floor(Math.random() * varRange)));
+                    sho = Math.min(99, ovr + (playstyle === 'Finisher' ? 5 : Math.floor(Math.random() * varRange) - 2));
+                    pas = Math.min(99, ovr + (playstyle === 'Playmaker' ? 6 : Math.floor(Math.random() * varRange) - 2));
+                    dri = Math.min(99, ovr + (playstyle === 'Dribbler' ? 6 : Math.floor(Math.random() * varRange) - 1));
+                    def = Math.max(35, ovr - 25 + Math.floor(Math.random() * varRange));
+                    phy = Math.min(95, ovr + (playstyle === 'Target Man' ? 6 : Math.floor(Math.random() * varRange) - 4));
+                }
+
+                return [
+                    { name: 'PAC', val: pac },
+                    { name: 'DRI', val: dri },
+                    { name: 'SHO', val: sho },
+                    { name: 'DEF', val: def },
+                    { name: 'PAS', val: pas },
+                    { name: 'PHY', val: phy }
+                ];
+            }
+
+            downloadCard() {
+                const cardElement = document.getElementById('fut-card');
+                // High-resolution export scale: 4 as requested
+                html2canvas(cardElement, { scale: 4, backgroundColor: null }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = 'football-destiny-ultimate-card.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                });
+            }
+
+            restartApp() {
+                this.currentStepIndex = 0;
+                this.selectedData = {};
+                this.uploadedImageSrc = "";
+                document.getElementById('photo-input').value = "";
+                document.getElementById('player-name-input').value = "";
+                document.getElementById('photo-preview-box').innerHTML = `<span>No Image</span>`;
+                this.switchScreen('screen-welcome');
+            }
+        }
+
+        const app = new FootballDestinyApp();
+
+        // Confetti Engine
+        function triggerConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let particles = [];
+            const colors = ['#f59e0b', '#06b6d4', '#ffffff', '#fcd34d', '#3b82f6', '#34d399'];
+
+            for (let i = 0; i < 140; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 18,
+                    vy: (Math.random() - 0.7) * 18 - 5,
+                    size: Math.random() * 9 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    vrot: (Math.random() - 0.5) * 12
+                });
+            }
+
+            function update() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, index) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.45; // gravity
+                    p.rot += p.vrot;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+
+                    if (p.y > canvas.height) {
+                        particles.splice(index, 1);
+                    }
+                });
+
+                if (particles.length > 0) {
+                    requestAnimationFrame(update);
+                }
+            }
+            update();
+        }
+    </script>
+</body>
+</html>
